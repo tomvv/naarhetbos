@@ -1023,68 +1023,9 @@ body .hero {
   }
 }
 
-/* --- Divider paragraph --------------------------------------------------- */
-/* Editor-controlled decorative divider with leaf ornament + side lines.
-   field_leaf chooses the leaf SVG via a modifier class; field_leaf_color
-   picks one of the palette colours used elsewhere on the site. */
-.divider {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.85rem;
-  width: min(82%, 460px);
-  margin: 2.25rem auto;
-  --divider-color: #2E440F;
-}
-.divider--color-darkgreen { --divider-color: #2E440F; }
-.divider--color-red       { --divider-color: #B14B3D; }
-.divider--color-cream     { --divider-color: #C9C5B6; }
-.divider--color-sand      { --divider-color: #B79E72; }
-.divider--color-forest    { --divider-color: #1F3007; }
-.divider__line {
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(to right, transparent, var(--divider-color));
-  opacity: 0.55;
-}
-.divider__line--right {
-  background: linear-gradient(to left, transparent, var(--divider-color));
-}
-.divider__leaf {
-  flex: 0 0 auto;
-  width: 26px;
-  height: 26px;
-  background-color: var(--divider-color);
-  -webkit-mask-repeat: no-repeat;
-          mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-          mask-position: center;
-  -webkit-mask-size: contain;
-          mask-size: contain;
-  opacity: 0.85;
-}
-/* Per-leaf mask images. Different leaf silhouettes so editors can vary
-   the rhythm down the page. */
-.divider--leaf-oak .divider__leaf {
-  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 5 C45 15 35 18 25 12 C28 22 22 28 14 28 C22 35 22 45 12 48 C24 52 26 58 22 68 C32 66 36 72 38 82 C42 76 46 78 50 88 C54 78 58 76 62 82 C64 72 68 66 78 68 C74 58 76 52 88 48 C78 45 78 35 86 28 C78 28 72 22 75 12 C65 18 55 15 50 5 Z'/></svg>");
-          mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 5 C45 15 35 18 25 12 C28 22 22 28 14 28 C22 35 22 45 12 48 C24 52 26 58 22 68 C32 66 36 72 38 82 C42 76 46 78 50 88 C54 78 58 76 62 82 C64 72 68 66 78 68 C74 58 76 52 88 48 C78 45 78 35 86 28 C78 28 72 22 75 12 C65 18 55 15 50 5 Z'/></svg>");
-}
-.divider--leaf-maple .divider__leaf {
-  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 6 L56 30 L78 22 L62 42 L86 50 L62 56 L78 80 L54 68 L50 94 L46 68 L22 80 L38 56 L14 50 L38 42 L22 22 L44 30 Z'/></svg>");
-          mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 6 L56 30 L78 22 L62 42 L86 50 L62 56 L78 80 L54 68 L50 94 L46 68 L22 80 L38 56 L14 50 L38 42 L22 22 L44 30 Z'/></svg>");
-}
-.divider--leaf-birch .divider__leaf {
-  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 4 C30 18 22 38 28 60 C32 78 44 90 50 96 C56 90 68 78 72 60 C78 38 70 18 50 4 Z'/></svg>");
-          mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 4 C30 18 22 38 28 60 C32 78 44 90 50 96 C56 90 68 78 72 60 C78 38 70 18 50 4 Z'/></svg>");
-}
-.divider--leaf-beech .divider__leaf {
-  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 6 C40 18 32 32 30 50 C32 72 42 88 50 96 C58 88 68 72 70 50 C68 32 60 18 50 6 Z'/></svg>");
-          mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 6 C40 18 32 32 30 50 C32 72 42 88 50 96 C58 88 68 72 70 50 C68 32 60 18 50 6 Z'/></svg>");
-}
-.divider--leaf-ginkgo .divider__leaf {
-  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 92 C30 90 18 76 18 60 C18 42 30 26 50 16 C70 26 82 42 82 60 C82 76 70 90 50 92 Z M44 38 C46 50 46 60 44 72 L40 92 L48 92 L50 70 L52 92 L60 92 L56 72 C54 60 54 50 56 38 L50 30 Z'/></svg>");
-          mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 92 C30 90 18 76 18 60 C18 42 30 26 50 16 C70 26 82 42 82 60 C82 76 70 90 50 92 Z M44 38 C46 50 46 60 44 72 L40 92 L48 92 L50 70 L52 92 L60 92 L56 72 C54 60 54 50 56 38 L50 30 Z'/></svg>");
-}
+/* Divider paragraph styles live in static/css/divider.css so they can be
+   loaded both on the front-end and inside the node-edit Layout Paragraphs
+   preview. */
 
 /* Primary CTA buttons: a gentle press feedback. */
 .btn--signup {

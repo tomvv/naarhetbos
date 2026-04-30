@@ -4,6 +4,7 @@ main:
     base:
       static/css/naarhetbos.css: {}
       static/css/additions.css: {}
+      static/css/divider.css: {}
   js:
     static/js/naarhetbos.js: {}
   dependencies:
@@ -32,3 +33,4 @@ paragraph-edit:
   css:
     theme:
       static/css/paragraph-edit.css: {}
+      static/css/divider.css: {}
