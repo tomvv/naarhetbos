@@ -102,4 +102,105 @@
     },
   };
 
+  /**
+   * Mobile horizontal carousel for agenda event-cards.
+   *
+   * Datelist paragraphs are rendered as siblings inside a layout_paragraphs
+   * region (no .field-items wrapper). This behaviour finds runs of
+   * consecutive .event-card siblings and wraps each run in
+   * <div.event-carousel><div.event-carousel__track>…</div>…</div>,
+   * with prev/next chevron buttons. The horizontal scroll-snap layout is
+   * applied via the matching @media (max-width: 760px) CSS rules; on desktop
+   * the track stays a regular block stack and the chevrons are hidden.
+   */
+  Drupal.behaviors.eventCarousel = {
+    attach: function (context) {
+      once('nhb-event-carousel', 'body', context).forEach(function () {
+        var cards = document.querySelectorAll('.event-card:not(.event-carousel__track .event-card)');
+        if (!cards.length) {
+          return;
+        }
+
+        // Group consecutive .event-card siblings sharing the same parent.
+        var groups = [];
+        cards.forEach(function (card) {
+          var last = groups[groups.length - 1];
+          if (
+            last &&
+            last.parent === card.parentNode &&
+            last.cards[last.cards.length - 1].nextElementSibling === card
+          ) {
+            last.cards.push(card);
+          } else {
+            groups.push({ parent: card.parentNode, cards: [card] });
+          }
+        });
+
+        groups.forEach(function (group) {
+          // No point making a carousel for a single card.
+          if (group.cards.length < 2) {
+            return;
+          }
+
+          var wrap = document.createElement('div');
+          wrap.className = 'event-carousel';
+          var track = document.createElement('div');
+          track.className = 'event-carousel__track';
+
+          group.parent.insertBefore(wrap, group.cards[0]);
+          wrap.appendChild(track);
+          group.cards.forEach(function (card) {
+            track.appendChild(card);
+          });
+
+          var svgPrev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
+          var svgNext = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
+
+          var prev = document.createElement('button');
+          prev.type = 'button';
+          prev.className = 'event-carousel__btn event-carousel__btn--prev';
+          prev.setAttribute('aria-label', 'Vorige');
+          prev.innerHTML = svgPrev;
+
+          var next = document.createElement('button');
+          next.type = 'button';
+          next.className = 'event-carousel__btn event-carousel__btn--next';
+          next.setAttribute('aria-label', 'Volgende');
+          next.innerHTML = svgNext;
+
+          wrap.appendChild(prev);
+          wrap.appendChild(next);
+
+          function updateState() {
+            var overflow = track.scrollWidth - track.clientWidth;
+            // No horizontal overflow (e.g. desktop layout): hide both arrows.
+            if (overflow <= 1) {
+              wrap.classList.add('at-start');
+              wrap.classList.add('at-end');
+              return;
+            }
+            wrap.classList.toggle('at-start', track.scrollLeft <= 0);
+            wrap.classList.toggle('at-end', track.scrollLeft >= overflow - 1);
+          }
+          function step(direction) {
+            var firstCard = track.querySelector(':scope > .event-card');
+            var amount = firstCard
+              ? firstCard.getBoundingClientRect().width + 12
+              : track.clientWidth * 0.85;
+            track.scrollBy({ left: direction * amount, behavior: 'smooth' });
+          }
+
+          prev.addEventListener('click', function () { step(-1); });
+          next.addEventListener('click', function () { step(1); });
+          track.addEventListener('scroll', updateState, { passive: true });
+          window.addEventListener('resize', updateState);
+          // Defer the initial measurement until after layout settles, so the
+          // mobile flex layout has applied its dimensions before we decide
+          // whether to show the next-arrow.
+          window.requestAnimationFrame(updateState);
+        });
+      });
+    },
+  };
+
 })(jQuery, Drupal, once, this, this.document);
