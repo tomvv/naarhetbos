@@ -342,9 +342,15 @@ function naarhetbos_preprocess_paragraph__datelist(array &$variables): void {
     }
   }
 
-  $availability = $paragraph->hasField('field_beschikbaar') && !$paragraph->get('field_beschikbaar')->isEmpty()
-    ? $paragraph->get('field_beschikbaar')->value
-    : NULL;
+  // field_beschikbaar is a boolean (1 = reserveren mogelijk, 0 = niet).
+  // Normalize to the string the template + CSS expect.
+  $availability = 'open';
+  if ($paragraph->hasField('field_beschikbaar')
+    && !$paragraph->get('field_beschikbaar')->isEmpty()
+    && !$paragraph->get('field_beschikbaar')->value
+  ) {
+    $availability = 'closed';
+  }
   $variables['availability'] = $availability;
 
   // Image: prefer the datelist's own image; fall back to a parent article's
