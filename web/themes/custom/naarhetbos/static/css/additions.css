@@ -871,3 +871,114 @@ article.node img:not(.icon):not([alt="logo"]):not([alt="mail"]):not([alt="facebo
     pointer-events: none;
   }
 }
+
+/* --- Polish: micro-interactions, focus, motion --------------------------- */
+
+/* Hero ken-burns: a slow, calm zoom/drift that suggests forest movement
+   without distracting from content. Pauses for users with reduced-motion
+   preferences. */
+@keyframes nhb-hero-kenburns {
+  0%   { background-size: 105%; background-position: 50% 50%; }
+  50%  { background-size: 112%; background-position: 52% 48%; }
+  100% { background-size: 105%; background-position: 50% 50%; }
+}
+body .hero {
+  background-size: 105%;
+  animation: nhb-hero-kenburns 28s ease-in-out infinite;
+  will-change: background-position, background-size;
+}
+
+/* Calmer animation budget: respect reduced-motion globally for our
+   decorative effects. */
+@media (prefers-reduced-motion: reduce) {
+  body .hero {
+    animation: none;
+    background-size: cover;
+  }
+  .event-card,
+  .tag-pill,
+  a.btn,
+  .btn--signup {
+    transition: none !important;
+  }
+}
+
+/* Friendly focus-visible rings — cream on dark backgrounds, dark green on
+   light. Replaces the harsh browser-default blue. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid #B14B3D;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.darkgreen :where(a, button, input, select, textarea, summary):focus-visible,
+.forest    :where(a, button, input, select, textarea, summary):focus-visible {
+  outline-color: #E8F1D2;
+}
+
+/* Tag-pills: gentle lift + saturation bump on hover. */
+.tag-pill {
+  transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+}
+.tag-pill:hover,
+.tag-pill:focus-visible {
+  transform: translateY(-1px) scale(1.03);
+  filter: saturate(1.15);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+/* Event-cards: subtle hover lift on desktop only (mobile carousel needs
+   the cards to stay flat for snap). */
+@media (hover: hover) and (min-width: 761px) {
+  .event-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .event-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(46, 68, 15, 0.14);
+  }
+  .event-card__image img {
+    transition: transform 0.4s ease;
+  }
+  .event-card:hover .event-card__image img {
+    transform: scale(1.04);
+  }
+}
+.event-card__image {
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+/* Calendar tear-off: paper-fold shadow at the top so it reads as a
+   torn-off page rather than a flat label. */
+.event-card__calendar {
+  position: relative;
+}
+.event-card__calendar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0));
+  border-radius: 6px 6px 0 0;
+  pointer-events: none;
+}
+
+/* Section rhythm: slightly more breathing room between page sections on
+   small screens so the one-pager doesn't feel cramped. */
+@media (max-width: 760px) {
+  body .layout-section,
+  body .paragraph--type--layout-paragraphs {
+    padding-block: clamp(2.25rem, 7vw, 4rem);
+  }
+}
+
+/* Primary CTA buttons: a gentle press feedback. */
+.btn--signup {
+  transition: transform 0.12s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.btn--signup:hover {
+  box-shadow: 0 4px 12px rgba(46, 68, 15, 0.22);
+}
+.btn--signup:active {
+  transform: translateY(1px);
+}
