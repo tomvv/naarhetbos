@@ -1,7 +1,7 @@
 /**
- * Divider paragraph styling. Loaded both on the front-end (via the main
- * library) and inside the node-edit Layout Paragraphs preview (via the
- * paragraph-edit library) so editors see the divider immediately.
+ * Divider paragraph styling. Lives inside the onepager module so the same
+ * CSS can be loaded both on the front-end and inside the node-edit Layout
+ * Paragraphs preview, regardless of which theme is active.
  */
 .divider {
   display: flex;
@@ -44,8 +44,8 @@
           mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 5 C45 15 35 18 25 12 C28 22 22 28 14 28 C22 35 22 45 12 48 C24 52 26 58 22 68 C32 66 36 72 38 82 C42 76 46 78 50 88 C54 78 58 76 62 82 C64 72 68 66 78 68 C74 58 76 52 88 48 C78 45 78 35 86 28 C78 28 72 22 75 12 C65 18 55 15 50 5 Z'/></svg>");
 }
 .divider--leaf-maple .divider__leaf {
-  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 6 L56 30 L78 22 L62 42 L86 50 L62 56 L78 80 L54 68 L50 94 L46 68 L22 80 L38 56 L14 50 L38 42 L22 22 L44 30 Z'/></svg>");
-          mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 6 L56 30 L78 22 L62 42 L86 50 L62 56 L78 80 L54 68 L50 94 L46 68 L22 80 L38 56 L14 50 L38 42 L22 22 L44 30 Z'/></svg>");
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 8 C48 20 44 28 36 32 C30 28 24 28 18 30 C22 36 26 40 30 44 C24 46 20 50 18 56 C24 56 30 58 34 62 C30 68 28 74 28 80 C36 78 44 78 48 84 L46 94 L54 94 L52 84 C56 78 64 78 72 80 C72 74 70 68 66 62 C70 58 76 56 82 56 C80 50 76 46 70 44 C74 40 78 36 82 30 C76 28 70 28 64 32 C56 28 52 20 50 8 Z'/></svg>");
+          mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 8 C48 20 44 28 36 32 C30 28 24 28 18 30 C22 36 26 40 30 44 C24 46 20 50 18 56 C24 56 30 58 34 62 C30 68 28 74 28 80 C36 78 44 78 48 84 L46 94 L54 94 L52 84 C56 78 64 78 72 80 C72 74 70 68 66 62 C70 58 76 56 82 56 C80 50 76 46 70 44 C74 40 78 36 82 30 C76 28 70 28 64 32 C56 28 52 20 50 8 Z'/></svg>");
 }
 .divider--leaf-birch .divider__leaf {
   -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 4 C30 18 22 38 28 60 C32 78 44 90 50 96 C56 90 68 78 72 60 C78 38 70 18 50 4 Z'/></svg>");

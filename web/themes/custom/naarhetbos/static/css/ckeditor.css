@@ -1,0 +1,53 @@
+/**
+ * CKEditor 5 in-editor stylesheet — gives content authors a WYSIWYG
+ * preview of front-end typography. Loaded via `ckeditor5-stylesheets` in
+ * naarhetbos.info.yml. The editor renders inside an isolated context so
+ * we can target body / headings / paragraphs directly.
+ */
+
+@font-face {
+  font-family: 'AvenirHeavy';
+  src: url("../fonts/Avenir-Heavy.woff") format("application/font-woff"),
+       url("../fonts/Avenir-Heavy.ttf") format("truetype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+.ck.ck-content {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 300;
+  letter-spacing: 0.005em;
+  color: #3B3B3B;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.ck.ck-content p,
+.ck.ck-content li {
+  font-family: inherit;
+  font-weight: 300;
+}
+.ck.ck-content strong,
+.ck.ck-content b {
+  font-weight: 600;
+}
+.ck.ck-content h1,
+.ck.ck-content h2,
+.ck.ck-content h3,
+.ck.ck-content h4,
+.ck.ck-content h5,
+.ck.ck-content h6 {
+  font-family: "AvenirHeavy", "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: #2E440F;
+}
+.ck.ck-content h1 { font-size: 3.25rem; line-height: 1.1; margin: 0.4em 0; color: #B14B3D; }
+.ck.ck-content h2 { font-size: 2.4rem;  line-height: 1.15; margin: 1.4em 0 0.6em; }
+.ck.ck-content h3 { font-size: 1.7rem;  line-height: 1.25; margin: 1.2em 0 0.5em; }
+.ck.ck-content h4 { font-size: 1.3rem;  line-height: 1.3; }
+.ck.ck-content img {
+  border-radius: 22px;
+  max-width: 100%;
+  height: auto;
+}

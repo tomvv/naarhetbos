@@ -9,6 +9,9 @@ libraries:
   - naarhetbos/main
   - naarhetbos/tabs
 
+ckeditor5-stylesheets:
+  - static/css/ckeditor.css
+
 regions:
   header: 'Header'
   page_top: 'Page top'

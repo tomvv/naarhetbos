@@ -184,23 +184,6 @@ function naarhetbos_preprocess_breadcrumb(array &$variables) {
 }
 
 /**
- * Implements hook_preprocess_paragraph__layout_paragraphs().
- *
- * Adds the selected background colour as a wrapper class so existing CSS
- * (e.g. `.darkgreen`, `.red`) styles the section.
- */
-function naarhetbos_preprocess_paragraph__layout_paragraphs(array &$variables) {
-  /** @var \Drupal\paragraphs\ParagraphInterface $paragraph */
-  $paragraph = $variables['paragraph'];
-  if ($paragraph->hasField('field_bgcolor') && !$paragraph->get('field_bgcolor')->isEmpty()) {
-    $value = $paragraph->get('field_bgcolor')->value;
-    if ($value) {
-      $variables['attributes']['class'][] = $value;
-    }
-  }
-}
-
-/**
  * Implements hook_preprocess_views_view_fields__onepager().
  *
  * Exposes a `section_slug` variable derived from the row node's URL alias so
@@ -534,13 +517,8 @@ function naarhetbos_theme($existing, $type, $theme, $path) {
  * (i.e. inside the event-card lightbox).
  */
 function naarhetbos_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state, $form_id): void {
-  // On any node form, attach the paragraph-edit library so the Layout
-  // Paragraphs preview reflects round-image and rounded-corner styling.
-  $form_object = $form_state->getFormObject();
-  if ($form_object instanceof \Drupal\node\NodeForm) {
-    $form['#attached']['library'][] = 'naarhetbos/paragraph-edit';
-  }
-
+  // (Node-form paragraph-edit library is attached from the onepager module
+  // because theme hooks don't run when Gin is the active admin theme.)
   if (!str_starts_with($form_id, 'webform_submission_contact')) {
     return;
   }

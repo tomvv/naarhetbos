@@ -42,6 +42,22 @@ function onepager_views_query_alter(ViewExecutable $view, QueryPluginBase $query
 }
 
 /**
+ * Implements hook_form_alter().
+ *
+ * Attach the paragraph-edit library on every node form so the Layout
+ * Paragraphs preview shows front-end-style typography, colours, etc.
+ * Done in this module (not the theme) because theme hooks only fire when
+ * that theme is active — on the node edit page Gin is active, so the
+ * front-end theme's form_alter never runs.
+ */
+function onepager_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state, $form_id): void {
+  $form_object = $form_state->getFormObject();
+  if ($form_object instanceof \Drupal\node\NodeForm) {
+    $form['#attached']['library'][] = 'onepager/paragraph-edit';
+  }
+}
+
+/**
  * Implements hook_link_alter().
  */
 function onepager_link_alter(&$variables) {
@@ -49,4 +65,59 @@ function onepager_link_alter(&$variables) {
   if ($node && str_contains($node, 'node')) {
     // Reserved for future link rewriting.
   }
+}
+
+/**
+ * Implements hook_preprocess_paragraph().
+ *
+ * Theme-agnostic preprocessing for paragraphs. Lives in the module (not
+ * the front-end theme) so the same logic also runs under the Gin admin
+ * theme inside the Layout Paragraphs edit UI.
+ */
+function onepager_preprocess_paragraph(array &$variables): void {
+  $paragraph = $variables['paragraph'] ?? NULL;
+  if (!$paragraph) {
+    return;
+  }
+
+  // Always attach the paragraph-edit stylesheet whenever paragraphs render
+  // inside the Layout Paragraphs builder. The flag `_layoutParagraphsBuilder`
+  // is set by the LP module; it's our reliable signal that we're in the
+  // edit UI (regardless of the active admin theme).
+  if (!empty($paragraph->_layoutParagraphsBuilder)) {
+    $variables['#attached']['library'][] = 'onepager/paragraph-edit';
+  }
+
+  // Layout-paragraphs section: add field_bgcolor as a wrapper class so the
+  // CSS variants (.darkgreen, .red, .cream, .sand, .forest) style it.
+  if ($paragraph->bundle() === 'layout_paragraphs'
+    && $paragraph->hasField('field_bgcolor')
+    && !$paragraph->get('field_bgcolor')->isEmpty()
+  ) {
+    if ($value = $paragraph->get('field_bgcolor')->value) {
+      $variables['attributes']['class'][] = $value;
+    }
+  }
+
+  if ($paragraph->bundle() !== 'divider') {
+    return;
+  }
+  $leaf = $paragraph->hasField('field_leaf') && !$paragraph->get('field_leaf')->isEmpty()
+    ? $paragraph->get('field_leaf')->value
+    : 'oak';
+  $color = $paragraph->hasField('field_leaf_color') && !$paragraph->get('field_leaf_color')->isEmpty()
+    ? $paragraph->get('field_leaf_color')->value
+    : 'darkgreen';
+
+  $variables['attributes']['class'][] = 'divider';
+  $variables['attributes']['class'][] = 'divider--leaf-' . $leaf;
+  $variables['attributes']['class'][] = 'divider--color-' . $color;
+  $variables['attributes']['role'] = 'presentation';
+
+  $variables['content'] = [
+    'inner' => [
+      '#markup' => '<span class="divider__line divider__line--left" aria-hidden="true"></span><span class="divider__leaf" aria-hidden="true"></span><span class="divider__line divider__line--right" aria-hidden="true"></span>',
+    ],
+    '#attached' => ['library' => ['onepager/divider']],
+  ];
 }

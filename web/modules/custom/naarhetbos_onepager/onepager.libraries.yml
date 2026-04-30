@@ -1,0 +1,13 @@
+divider:
+  version: VERSION
+  css:
+    theme:
+      css/divider.css: {}
+
+paragraph-edit:
+  version: VERSION
+  css:
+    theme:
+      css/paragraph-edit.css: {}
+  dependencies:
+    - onepager/divider
