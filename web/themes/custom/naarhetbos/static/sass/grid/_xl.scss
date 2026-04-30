@@ -1,0 +1,177 @@
+// DESKTOP
+$grid-columns: $default-grid-columns;
+$grid-column-width: $default-grid-column-width;
+$grid-gutter-width: $default-grid-gutter-width;
+
+// No need for a media query here,
+// this is always the base layout
+@for $grid-column from 1 through $grid-columns {
+  .#{'col-xl-' + $grid-column} {
+    @include span-columns($grid-column, false);
+  }
+
+  .#{'col-xl-' + $grid-column + '-gutter'} {
+    @include span-columns($grid-column, true);
+  }
+
+  .#{'col-xl-fluid-' + $grid-column} {
+    @include span-fluid-columns($grid-column, false);
+  }
+
+  .#{'col-xl-fluid-' + $grid-column + '-gutter'} {
+    @include span-fluid-columns($grid-column, true);
+  }
+
+  .#{'offset-xl-' + $grid-column} {
+    margin-left: calc-grid($grid-column) + $grid-gutter-width + px;
+  }
+}
+
+.offset-xl-0 {
+  margin-left: 0;
+
+}
+html {
+  background-color: $totheforestlightergreen;
+}
+body {
+  h1 {
+    line-height: 4em;
+  }
+  header {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    color:#fff;
+    z-index: 100;
+    height: 400px;
+    overflow: hidden;
+    -webkit-transition: height 0.5s;
+    -moz-transition: height 0.5s;
+    transition: height 0.5s;
+    text-align: center;
+  }
+  .hero {
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center center;
+    height: 400px;
+  }
+  .logo svg {
+    -webkit-transition: all 1s ease;
+    -moz-transition: all 1s ease;
+    -o-transition: all 1s ease;
+    transition: all 1s ease;
+    height: auto;
+    width: 340px;
+    position: fixed;
+    top: 230px;
+    left: 50%;
+    margin-left: -170px;
+  }
+  nav#main-menu {
+    margin-top: 600px;
+    width: 100%;
+    text-align: center;
+    text-transform: lowercase;
+    font-size: 1.2em;
+    li {
+      //border-right: 2px solid $totheforestgreen;
+      padding-right: 1em;
+      margin-right: 1em;
+      a.active {
+        color: $totheforestred;
+      }
+      .shrink {
+        margin-right: 300px;
+        border-right: none;
+      }
+    }
+    li:last-child {
+      border-right: none;
+      padding-right: 0;
+      margin-right: 0;
+    }
+  }
+  &.show-grid {
+    @include visualize-grid;
+  }
+
+  &.show-responsive-identifier {
+    .responsive-identifier {
+      background: $xl-identifier-color;
+
+      &:after {
+        content: $xl-identifier-text;
+      }
+    }
+  }
+}
+body.toolbar-horizontal {
+  header {
+    margin-top: 39px;
+  }
+  .logo svg {
+    top: 269px;
+  }
+}
+body.shrink {
+  header {
+    height: 180px;
+  }
+  header .logo svg {
+    top: 110px;
+    width: 180px;
+    left: 50%;
+    margin-left: -90px;
+    z-index: 1;
+  }
+  .main-wrapper {
+    margin-top: 10px;
+  }
+  nav#main-menu {
+    position: fixed;
+    top:180px;
+    margin-top: 0;
+    width: 100%;
+    text-align: center;
+    text-transform: lowercase;
+    height: 2em;
+    line-height: 2em;
+    background-color: $totheforestgreen;
+    box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.3);
+    li {
+      -webkit-transition: all 1s ease;
+      -moz-transition: all 1s ease;
+      -o-transition: all 1s ease;
+      transition: all 1s ease;
+    }
+    ul a {
+      -webkit-transition: all 0.5s ease;
+      -moz-transition: all 0.5s ease;
+      -o-transition: all 0.5s ease;
+      transition: all 0.5s ease;
+      color: $totheforestlightgreen;
+    }
+    :hover {
+      text-decoration: none;
+    }
+    ul a.active {
+      color: white;
+    }
+  }
+
+  nav#main-menu {
+    transition: background 0.5s ease;
+    z-index: 2;
+  }
+
+  div.main-wrapper {
+    padding-top: 400px;
+  }
+}
+body.toolbar-horizontal {
+  nav#main-menu {
+    top: 219px;
+  }
+}

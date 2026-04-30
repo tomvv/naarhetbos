@@ -1,0 +1,43 @@
+// sass-lint:disable no-duplicate-properties, property-sort-order
+
+// Notice the font family names, the 3 Serif and the 3 Sans names are identical.
+// How does the browser know which one to take? Change the font-weight, just like
+// you would do with a real font. With the values set below you can also use
+// The keyword 'normal' is synonymous with '400', and 'bold' is synonymous with '700'
+// There is no keyword for the lightest version unfortunately
+//
+// Read more about it here:
+// http://www.metaltoad.com/blog/how-use-font-face-avoid-faux-italic-and-bold-browser-styles
+
+@font-face {
+  font-family: 'AvenirBook';
+  src: url('../fonts/Avenir-Book.eot');
+  src: url('../fonts/Avenir-Book.eot?#iefix') format('embedded-opentype'), url('../fonts/Avenir-Book.woff') format('application/font-woff'), url('../fonts/Avenir-Book.ttf') format('truetype'), url('../fonts/Avenir-Book.svg') format('svg');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'AvenirHeavy';
+  src: url('../fonts/Avenir-Heavy.eot');
+  src: url('../fonts/Avenir-Heavy.eot?#iefix') format('embedded-opentype'), url('../fonts/Avenir-Heavy.woff') format('application/font-woff'), url('../fonts/Avenir-Heavy.ttf') format('truetype'), url('../fonts/Avenir-Heavy.svg') format('svg');
+  font-weight: 1200;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'AvenirBlack';
+  src: url('../fonts/Avenir-Black.eot');
+  src: url('../fonts/Avenir-Black.eot?#iefix') format('embedded-opentype'), url('../fonts/Avenir-Black.woff') format('application/font-woff'), url('../fonts/Avenir-Black.ttf') format('truetype'), url('../fonts/Avenir-Black.svg') format('svg');
+  font-weight: normal;
+  font-style: normal;
+}
+
+// Icomoon
+@font-face {
+  font-family: 'icomoon';
+  src: url('../fonts/icomoon.eot');
+  src: url('../fonts/icomoon.eot?#iefix') format('embedded-opentype'), url('../fonts/icomoon.woff') format('application/font-woff'), url('../fonts/icomoon.ttf') format('truetype'), url('../fonts/icomoon.svg#icomoon') format('svg');
+  font-weight: normal;
+  font-style: normal;
+}

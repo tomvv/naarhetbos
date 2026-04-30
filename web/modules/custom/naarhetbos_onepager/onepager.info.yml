@@ -1,0 +1,7 @@
+name: Onepager Naar het bos
+description: Added functions for Onepager functionality.
+package: Naar het bos
+type: module
+core_version_requirement: ^10 || ^11
+dependencies:
+  - views

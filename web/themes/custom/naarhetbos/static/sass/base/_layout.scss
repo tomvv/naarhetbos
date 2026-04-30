@@ -1,0 +1,170 @@
+html, body {
+  height: 100%;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 300px;
+}
+nav, header, footer {
+  margin: initial;
+}
+
+.main-wrapper section {
+  display: block;
+  height: 100%;
+}
+
+.grid {
+  @include flex('nowrap', 'center', 'flex-start');
+  margin: 0 auto;
+
+  &--no-margin {
+    margin: initial;
+  }
+
+  &--wrap {
+    flex-wrap: wrap;
+  }
+
+  &.flex-align-stretch {
+    align-items: stretch;
+  }
+
+  &.flex-align-center {
+    align-items: center;
+  }
+
+  &.flex-space-between {
+    justify-content: space-between !important;
+  }
+
+  &.flex-end {
+    justify-content: flex-end !important;
+    margin: initial;
+  }
+
+  &.flex-start {
+    justify-content: flex-start !important;
+  }
+
+  &.flex-center {
+    justify-content: center !important;
+  }
+}
+
+@each $media, $query in $media-queries {
+  @media #{$query} {
+    .grid {
+      &.#{$media}-wrap {
+        @include flex('wrap', 'center', 'flex-start');
+      }
+
+      &.#{$media}-reverse {
+        flex-direction: column-reverse;
+      }
+
+      &.#{$media}-reverse {
+        flex-direction: column-reverse;
+      }
+
+      .#{$media}-order-1 {
+        order: 1 !important;
+      }
+
+      .#{$media}-order-2 {
+        order: 2 !important;
+      }
+
+      .#{$media}-order-3 {
+        order: 3 !important;
+      }
+    }
+
+    .#{$media}-padding {
+      padding-left: pxtorem(18px);
+      padding-right: pxtorem(18px);
+    }
+  }
+}
+
+.center-element {
+  margin-left: auto;
+  margin-right: auto !important;
+}
+
+.relative {
+  position: relative;
+}
+
+div.views-field-field-section-id {
+  display: none;
+}
+
+div.darkgreen {
+  background-color: $totheforestmediumgreen;
+  padding-top: 2em;
+  padding-bottom: 2em;
+  margin-top: 2em;
+  margin-bottom: 2em;
+  color: white;
+}
+div.darkgreen, div.red {
+  margin-left: -15%;
+  margin-right: -15%;
+  padding-left: 15%;
+  padding-right: 15%;
+}
+div.red {
+  background-color: $totheforestred;
+  padding-top: 2em;
+  padding-bottom: 2em;
+  margin-top: 2em;
+  margin-bottom: 2em;
+  color: white;
+}
+div.red a, div.darkgreen a {
+  color: white;
+  text-decoration: underline;
+}
+section ul {
+  list-style-position: outside;
+  padding-left: 2em;
+}
+.layout--twocol-section {
+  .layout__region--first {
+    padding-right: 2em;
+  }
+}
+.paragraph--type--datelist > div.open {
+  background-color: $totheforestmediumgreen;
+}
+.paragraph--type--datelist > div.closed {
+  background-color: $totheforestlightgreen;
+}
+.paragraph--type--datelist > div {
+  width: 65px;
+  text-align: center;
+  color: $totheforestlightergreen;
+  padding: 12px;
+  border-radius: 15px;
+  line-height: 1.2em;
+  float: left;
+  margin-right: 1em;
+  margin-bottom: 1em;
+  cursor: pointer;
+}
+.paragraph--type--datelist > div:hover {
+  color: white;
+}
+form label {
+  width: 6em;
+}
+form input {
+  display: block;
+}
+form #edit-actions {
+  padding-top: 1em;
+  padding-bottom: 1em;
+}
+
+

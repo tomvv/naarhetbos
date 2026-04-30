@@ -1,0 +1,34 @@
+main:
+  version: VERSION
+  css:
+    base:
+      static/css/naarhetbos.css: {}
+      static/css/additions.css: {}
+  js:
+    static/js/naarhetbos.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once
+
+tabs:
+  version: VERSION
+  js:
+    static/js/collapsibleTabs.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+
+event-card:
+  version: VERSION
+  dependencies:
+    - core/drupal.dialog
+    - core/drupal.dialog.ajax
+    - core/jquery.ui.dialog
+    - webform/webform.dialog
+
+paragraph-edit:
+  version: VERSION
+  css:
+    theme:
+      static/css/paragraph-edit.css: {}

@@ -1,0 +1,27 @@
+/**
+ * Visual rules for paragraph previews in node-edit / Layout Paragraphs UI.
+ * Mirrors the most relevant front-end styling so editors see what they get.
+ */
+
+/* Round image option — `field_round`. */
+.paragraph--round,
+.paragraph--round .field-image,
+.paragraph--round .field-item,
+.paragraph--round .field--name-field-image {
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.paragraph--round img {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* Default rounded corners for non-round paragraph images. */
+.paragraph--type--image:not(.paragraph--round) img,
+.paragraph--type--text img {
+  border-radius: 22px;
+}

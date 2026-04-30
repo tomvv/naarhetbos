@@ -1,0 +1,119 @@
+// MOBILE PORTRAIT
+$grid-columns: $xs-grid-columns;
+$grid-column-width: $xs-grid-column-width;
+$grid-gutter-width: $xs-grid-gutter-width;
+
+@media #{$xs} {
+  @for $grid-column from 1 through $grid-columns {
+    .#{'col-xs-' + $grid-column} {
+      @include span-columns($grid-column, false);
+    }
+  }
+
+  @for $grid-column from 1 through $grid-columns {
+    .#{'col-xs-' + $grid-column + '-gutter'} {
+      @include span-columns($grid-column, true);
+    }
+  }
+
+  @for $grid-column from 1 through $grid-columns {
+    .#{'col-xs-fluid-' + $grid-column} {
+      @include span-fluid-columns($grid-column, false);
+    }
+  }
+
+  @for $grid-column from 1 through $grid-columns {
+    .#{'col-xs-fluid-' + $grid-column + '-gutter'} {
+      @include span-fluid-columns($grid-column, true);
+    }
+  }
+
+  @for $grid-column from 1 through $grid-columns {
+    .#{'offset-xs-' + $grid-column} {
+      margin-left: calc-grid($grid-column) + $grid-gutter-width + px;
+    }
+  }
+  .offset-xs-0 {
+    margin-left: 0;
+  }
+  body {
+    h1 {
+      line-height: 1em;
+    }
+    &.show-responsive-identifier {
+      .responsive-identifier {
+        background: $xs-identifier-color;
+
+        &:after {
+          content: $xs-identifier-text;
+        }
+      }
+    }
+    .hero {
+      height: 200px;
+      background-repeat: no-repeat;
+      background-size: cover;
+      background-position: center center;
+    }
+    header {
+      height: 180px;
+    }
+    header .logo svg {
+      top: 110px;
+      width: 180px;
+      left: 50%;
+      margin-left: -90px;
+      z-index: 1;
+    }
+    .main-wrapper {
+      padding-left: 1em;
+      padding-right: 1em;
+      margin-top: 150px;
+    }
+    nav#main-menu {
+      display: none;
+      position: fixed;
+      top:280px;
+      margin-top: 0;
+      width: 100%;
+      text-align: center;
+      text-transform: lowercase;
+      height: 2em;
+      line-height: 2em;
+      box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.3);
+      li {
+        -webkit-transition: all 1s ease;
+        -moz-transition: all 1s ease;
+        -o-transition: all 1s ease;
+        transition: all 1s ease;
+        width: 100%;
+      }
+      ul a {
+        -webkit-transition: all 0.5s ease;
+        -moz-transition: all 0.5s ease;
+        -o-transition: all 0.5s ease;
+        transition: all 0.5s ease;
+      }
+      :hover {
+        text-decoration: none;
+      }
+      ul a.active {
+        color: white;
+      }
+    }
+
+    nav#main-menu {
+      transition: background 0.5s ease;
+      z-index: 2;
+    }
+
+    div.main-wrapper {
+      padding-top: 100px;
+    }
+    form {
+      input, textarea {
+        width: 100%;
+      }
+    }
+  }
+}

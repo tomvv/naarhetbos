@@ -1,0 +1,20 @@
+name: Naar het bos
+type: theme
+description: Custom theme for the Naar het bos website.
+base theme: false
+package: Custom
+core_version_requirement: ^10 || ^11
+
+libraries:
+  - naarhetbos/main
+  - naarhetbos/tabs
+
+regions:
+  header: 'Header'
+  page_top: 'Page top'
+  highlighted: 'Highlighted area'
+  navigation: 'Navigation'
+  content: 'Content'
+  sidebar: 'Sidebar'
+  page_bottom: 'Page bottom'
+  footer: 'Footer'

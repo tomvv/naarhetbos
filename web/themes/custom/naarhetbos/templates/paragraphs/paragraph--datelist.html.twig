@@ -1,0 +1,76 @@
+{#
+/**
+ * @file
+ * Event-card style datelist paragraph.
+ *
+ * Extra variables (set in naarhetbos_preprocess_paragraph__datelist):
+ * - workshop_title, workshop_url, workshop_image, workshop_tags
+ * - signup_url (external) | signup_modal_url (internal lightbox)
+ * - date_iso, date_day, date_dom, date_month
+ * - availability ("open"/"closed"/...)
+ */
+#}
+{%
+  set classes = [
+    'paragraph',
+    'paragraph--type--' ~ paragraph.bundle|clean_class,
+    'event-card',
+    availability ? 'event-card--' ~ availability|clean_class,
+    view_mode ? 'paragraph--view-mode--' ~ view_mode|clean_class,
+    not paragraph.isPublished() ? 'paragraph--unpublished',
+  ]
+%}
+{% block paragraph %}
+  <article{{ attributes.addClass(classes) }}>
+    <div class="event-card__calendar" aria-label="{{ date_iso }}">
+      <span class="event-card__calendar-month">{{ date_month }}</span>
+      <span class="event-card__calendar-dom">{{ date_dom }}</span>
+      <span class="event-card__calendar-day">{{ date_day }}</span>
+    </div>
+
+    {% if workshop_image %}
+      {% if workshop_url %}
+        <a class="event-card__image" href="{{ workshop_url }}" tabindex="-1" aria-hidden="true">{{ workshop_image }}</a>
+      {% else %}
+        <div class="event-card__image">{{ workshop_image }}</div>
+      {% endif %}
+    {% endif %}
+
+    <div class="event-card__body">
+      {% if workshop_title %}
+        <h3 class="event-card__title">
+          {% if workshop_url %}
+            <a href="{{ workshop_url }}">{{ workshop_title }}</a>
+          {% else %}
+            {{ workshop_title }}
+          {% endif %}
+        </h3>
+      {% endif %}
+
+      <div class="event-card__meta">
+        {% if content.field_time|render|trim %}
+          <span class="event-card__time">{{ content.field_time }}</span>
+        {% endif %}
+        {% if content.field_location|render|trim %}
+          <span class="event-card__location">{{ content.field_location }}</span>
+        {% endif %}
+      </div>
+
+      {% if workshop_tags %}
+        <div class="event-card__tags">
+          {% for pill in workshop_tags %}{{ pill }}{% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="event-card__actions">
+        {% if availability == 'closed' %}
+          <span class="btn btn--signup btn--disabled">Vol</span>
+        {% elseif signup_url %}
+          <a class="btn btn--signup signup-external" href="{{ signup_url }}" target="_blank" rel="noopener">Aanmelden</a>
+        {% elseif signup_modal_url %}
+          <a class="btn btn--signup signup-internal use-ajax" data-dialog-type="modal" data-dialog-options='{"width":600,"title":"Aanmelden"}' href="{{ signup_modal_url }}">Aanmelden</a>
+        {% endif %}
+      </div>
+    </div>
+  </article>
+{% endblock paragraph %}

@@ -1,0 +1,52 @@
+<?php
+
+/**
+ * @file
+ * Primary module hooks for Naar het bos - Onepager module.
+ */
+
+use Drupal\views\ViewExecutable;
+use Drupal\views\Plugin\views\query\QueryPluginBase;
+
+/**
+ * Implements hook_views_post_execute().
+ */
+function onepager_views_query_alter(ViewExecutable $view, QueryPluginBase $query) {
+  // Get the menu tree sorting in an array.
+  $menu_name = 'main';
+  $menu_tree = \Drupal::menuTree();
+  $parameters = $menu_tree->getCurrentRouteMenuTreeParameters($menu_name);
+  $tree = $menu_tree->load($menu_name, $parameters);
+  $tree_sorted = [];
+  foreach ($tree as $item) {
+    //dpm($item->link->getPluginDefinition());
+    $itemdata = $item->link->getPluginDefinition();
+    $nid = 0;
+    if ($itemdata['metadata']) {
+      $nid = $itemdata['metadata']['entity_id'];
+    }
+    if ($options = $item->link->getOptions()) {
+      $weight = $item->link->getWeight();
+      // $tree_sorted[$weight]['menuname'] = $options['fragment'];
+      $tree_sorted[$weight] = $nid;
+    }
+  }
+  ksort($tree_sorted);
+  $tree_sorted = implode(',', $tree_sorted);
+  //dpm($tree_sorted);
+  // Reorder the results by using the menu tree sorting.
+  if($view->id() == 'onepager') {
+    $query->orderby = [];
+    $query->addOrderBy(NULL, 'FIELD(node_field_data.nid,1,2,3,4)', 'ASC', 'order_field');
+  }
+}
+
+/**
+ * Implements hook_link_alter().
+ */
+function onepager_link_alter(&$variables) {
+  $node = $variables['options']['attributes']['data-drupal-link-system-path'] ?? NULL;
+  if ($node && str_contains($node, 'node')) {
+    // Reserved for future link rewriting.
+  }
+}

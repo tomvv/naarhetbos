@@ -1,0 +1,605 @@
+<?php
+
+/**
+ * @file
+ * Naar het bos theme implementation file.
+ *
+ * Contains preprocess and alter logic that was previously inherited from the
+ * fortytwo base theme. Migrated to be standalone and Drupal 11 compatible.
+ */
+
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Url;
+use Drupal\file\Entity\File;
+use Drupal\node\NodeInterface;
+use Drupal\node\Entity\Node;
+
+/**
+ * Implements hook_theme_suggestions_HOOK_alter() for page templates.
+ *
+ * Adds page__node__BUNDLE suggestions and route-based suggestions.
+ */
+function naarhetbos_theme_suggestions_page_alter(array &$suggestions, array $variables) {
+  $route_match = \Drupal::routeMatch();
+
+  if ($node = $route_match->getParameter('node')) {
+    if (is_numeric($node)) {
+      $node = Node::load($node);
+    }
+
+    if ($node instanceof NodeInterface) {
+      $first_suggestion = array_shift($suggestions);
+      array_unshift($suggestions, 'page__node__' . $node->bundle());
+      if ($first_suggestion) {
+        array_unshift($suggestions, $first_suggestion);
+      }
+      if (in_array('page__node__edit', $suggestions, TRUE)) {
+        $suggestions[] = 'page__node__edit__' . $node->bundle();
+      }
+    }
+  }
+  else {
+    $route_name = $route_match->getRouteName();
+    if ($route_name) {
+      $split = explode('.', $route_name);
+      $sug = 'page';
+      foreach ($split as $part) {
+        $sug .= '__' . $part;
+        $suggestions[] = $sug;
+      }
+    }
+  }
+}
+
+/**
+ * Implements hook_preprocess_html().
+ *
+ * Adds body classes for login state, front page and authenticated tabs.
+ */
+function naarhetbos_preprocess_html(array &$variables) {
+  $user = $variables['user'] ?? \Drupal::currentUser();
+  $classes = [];
+
+  $classes[] = $user->id() > 0 ? 'logged-in' : 'not-logged-in';
+
+  if (\Drupal::service('path.matcher')->isFrontPage()) {
+    $classes[] = 'front';
+  }
+
+  if ($user->isAuthenticated()) {
+    $classes[] = 'ft-tabs';
+  }
+
+  if (isset($variables['attributes']['class']) && is_array($variables['attributes']['class'])) {
+    $variables['attributes']['class'] = array_merge($variables['attributes']['class'], $classes);
+  }
+  elseif (isset($variables['attributes']['class']) && is_a($variables['attributes']['class'], 'Drupal\Core\Template\AttributeArray')) {
+    $variables['attributes']['class'] = array_merge($variables['attributes']['class']->value(), $classes);
+  }
+  else {
+    $variables['attributes']['class'] = $classes;
+  }
+}
+
+/**
+ * Implements hook_preprocess_block().
+ *
+ * Cleans up block IDs and inlines SVG site logo for the branding block.
+ */
+function naarhetbos_preprocess_block(array &$variables) {
+  if (isset($variables['attributes']['id'])) {
+    if (str_starts_with((string) $variables['attributes']['id'], 'block-')) {
+      $variables['attributes']['id'] = substr($variables['attributes']['id'], 6);
+    }
+
+    $theme = \Drupal::theme()->getActiveTheme()->getName();
+    if (str_contains((string) $variables['attributes']['id'], $theme)) {
+      $variables['attributes']['id'] = str_replace($theme . '-', '', $variables['attributes']['id']);
+    }
+  }
+
+  if (($variables['plugin_id'] ?? '') === 'system_branding_block') {
+    if (!empty($variables['site_logo'])) {
+      $logo_path = DRUPAL_ROOT . $variables['site_logo'];
+      if (str_ends_with($logo_path, '.svg') && is_readable($logo_path)) {
+        $variables['site_logo_svg'] = file_get_contents($logo_path);
+      }
+    }
+  }
+}
+
+/**
+ * Implements hook_preprocess_node().
+ *
+ * Dispatches to bundle-specific preprocess functions if defined.
+ */
+function naarhetbos_preprocess_node(array &$variables, $hook) {
+  /** @var \Drupal\node\NodeInterface $node */
+  $node = $variables['node'];
+  $function = __FUNCTION__ . '_' . $node->bundle();
+  if (function_exists($function)) {
+    $function($variables, $hook);
+  }
+}
+
+/**
+ * Implements hook_preprocess_field().
+ */
+function naarhetbos_preprocess_field(array &$variables, $hook) {
+  $element = $variables['element'];
+  $variables['label_hidden'] = ($element['#label_display'] === 'hidden');
+  if (empty($variables['label'])) {
+    $variables['label'] = $variables['label_hidden'] ? NULL : Html::escape($element['#title'] ?? '');
+  }
+}
+
+/**
+ * Implements hook_preprocess_breadcrumb().
+ *
+ * Adds the configured separator between crumbs and optionally appends the
+ * current page title to the trail.
+ */
+function naarhetbos_preprocess_breadcrumb(array &$variables) {
+  $breadcrumb = &$variables['breadcrumb'];
+
+  $separator = ' › ';
+  $show_home = TRUE;
+  $add_trailing = FALSE;
+  $add_title = FALSE;
+
+  $variables['seperator'] = $separator;
+  $variables['trailing'] = $add_trailing;
+
+  if (!$show_home) {
+    array_shift($breadcrumb);
+  }
+
+  if ($add_title && !empty($breadcrumb)) {
+    $request = \Drupal::request();
+    $route_match = \Drupal::routeMatch();
+    $route_object = $route_match->getRouteObject();
+    $page_title = $route_object
+      ? \Drupal::service('title_resolver')->getTitle($request, $route_object)
+      : NULL;
+
+    foreach ($breadcrumb as &$crumb) {
+      $crumb['icon'] = $separator;
+    }
+    unset($crumb);
+
+    if (!empty($page_title)) {
+      $breadcrumb[] = [
+        'text' => $page_title,
+        'icon' => $separator,
+      ];
+    }
+
+    end($breadcrumb);
+    $lastkey = key($breadcrumb);
+
+    if (!$add_trailing && $lastkey !== NULL) {
+      unset($breadcrumb[$lastkey]['icon']);
+    }
+  }
+}
+
+/**
+ * Implements hook_preprocess_paragraph__layout_paragraphs().
+ *
+ * Adds the selected background colour as a wrapper class so existing CSS
+ * (e.g. `.darkgreen`, `.red`) styles the section.
+ */
+function naarhetbos_preprocess_paragraph__layout_paragraphs(array &$variables) {
+  /** @var \Drupal\paragraphs\ParagraphInterface $paragraph */
+  $paragraph = $variables['paragraph'];
+  if ($paragraph->hasField('field_bgcolor') && !$paragraph->get('field_bgcolor')->isEmpty()) {
+    $value = $paragraph->get('field_bgcolor')->value;
+    if ($value) {
+      $variables['attributes']['class'][] = $value;
+    }
+  }
+}
+
+/**
+ * Implements hook_preprocess_views_view_fields__onepager().
+ *
+ * Exposes a `section_slug` variable derived from the row node's URL alias so
+ * the onepager template can render slug-based anchors (e.g. `#bosbaden`)
+ * while keeping `field_section_id` numeric for sorting.
+ */
+function naarhetbos_preprocess_views_view_fields__onepager(array &$variables) {
+  $row = $variables['row'] ?? NULL;
+  $entity = isset($row->_entity) ? $row->_entity : NULL;
+  if ($entity instanceof \Drupal\Core\Entity\EntityInterface) {
+    $alias = \Drupal::service('path_alias.manager')->getAliasByPath('/node/' . $entity->id());
+    $slug = trim($alias, '/');
+    $variables['section_slug'] = $slug !== '' && $slug !== ('node/' . $entity->id())
+      ? $slug
+      : 'section-' . $entity->id();
+  }
+}
+
+/**
+ * Implements hook_preprocess_paragraph__image().
+ *
+ * Adds a `paragraph--round` class when the editor selected the round option.
+ */
+function naarhetbos_preprocess_paragraph__image(array &$variables) {
+  /** @var \Drupal\paragraphs\ParagraphInterface $paragraph */
+  $paragraph = $variables['paragraph'];
+  if ($paragraph->hasField('field_round') && !$paragraph->get('field_round')->isEmpty()) {
+    if ((bool) $paragraph->get('field_round')->value) {
+      $variables['attributes']['class'][] = 'paragraph--round';
+    }
+  }
+}
+
+/**
+ * Implements hook_page_attachments_alter().
+ *
+ * Attach the tabs library globally so admin tabs collapse on small screens.
+ */
+function naarhetbos_page_attachments_alter(array &$attachments) {
+  $attachments['#attached']['library'][] = 'naarhetbos/tabs';
+  // Make sure dialog libraries are present on every page so the
+  // event-card "Aanmelden" lightbox always works regardless of caching.
+  $attachments['#attached']['library'][] = 'naarhetbos/event-card';
+}
+
+/**
+ * Implements hook_preprocess_page().
+ *
+ * Exposes the configured hero image URL to page.html.twig as `hero_image_url`.
+ * Falls back to the bundled default berken.jpg when no upload is configured.
+ */
+function naarhetbos_preprocess_page(array &$variables): void {
+  $hero_url = NULL;
+
+  $fid = theme_get_setting('hero_image');
+  if (is_array($fid)) {
+    $fid = reset($fid);
+  }
+  if ($fid && ($file = File::load($fid))) {
+    $hero_url = \Drupal::service('file_url_generator')->generateAbsoluteString($file->getFileUri());
+  }
+
+  if (!$hero_url) {
+    $theme_path = \Drupal::service('extension.list.theme')->getPath('naarhetbos');
+    $hero_url = Url::fromUri('base:' . $theme_path . '/static/images/berken.jpg')
+      ->setAbsolute(FALSE)
+      ->toString();
+  }
+
+  $variables['hero_image_url'] = $hero_url;
+  $variables['#cache']['tags'][] = 'config:naarhetbos.settings';
+}
+
+/**
+ * Returns the absolute URL of the configured terms PDF, or NULL if absent.
+ */
+function naarhetbos_terms_pdf_url(): ?string {
+  $fid = theme_get_setting('terms_pdf');
+  if (is_array($fid)) {
+    $fid = reset($fid);
+  }
+  if ($fid && ($file = File::load($fid))) {
+    return \Drupal::service('file_url_generator')->generateAbsoluteString($file->getFileUri());
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_token_info().
+ */
+function naarhetbos_token_info(): array {
+  return [
+    'types' => [
+      'naarhetbos' => [
+        'name' => t('Naar het bos'),
+        'description' => t('Site-specifieke tokens voor Naar het bos.'),
+      ],
+    ],
+    'tokens' => [
+      'naarhetbos' => [
+        'terms-pdf-url' => [
+          'name' => t('Algemene voorwaarden PDF URL'),
+          'description' => t('Absolute URL naar de geconfigureerde algemene-voorwaarden-PDF.'),
+        ],
+      ],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_tokens().
+ */
+function naarhetbos_tokens($type, $tokens, array $data, array $options, $bubbleable_metadata) {
+  $replacements = [];
+  if ($type === 'naarhetbos') {
+    foreach ($tokens as $name => $original) {
+      if ($name === 'terms-pdf-url') {
+        $replacements[$original] = naarhetbos_terms_pdf_url() ?? '';
+      }
+    }
+    if (method_exists($bubbleable_metadata, 'addCacheTags')) {
+      $bubbleable_metadata->addCacheTags(['config:naarhetbos.settings']);
+    }
+  }
+  return $replacements;
+}
+
+/**
+ * Implements hook_preprocess_paragraph__datelist().
+ *
+ * Builds an event-card style datelist that pulls workshop info from the parent
+ * article and exposes signup URL / modal URL / formatted date parts.
+ */
+function naarhetbos_preprocess_paragraph__datelist(array &$variables): void {
+  /** @var \Drupal\paragraphs\ParagraphInterface $paragraph */
+  $paragraph = $variables['paragraph'];
+
+  // Date parts (always available, regardless of parent).
+  $date_value = $paragraph->hasField('field_date') && !$paragraph->get('field_date')->isEmpty()
+    ? $paragraph->get('field_date')->value
+    : NULL;
+  $variables['date_iso'] = $date_value;
+
+  if ($date_value) {
+    try {
+      $tz = new \DateTimeZone(date_default_timezone_get());
+      $dt = new \DateTime($date_value, $tz);
+      $days = ['Sun' => 'zo', 'Mon' => 'ma', 'Tue' => 'di', 'Wed' => 'wo', 'Thu' => 'do', 'Fri' => 'vr', 'Sat' => 'za'];
+      $months = [1 => 'jan', 2 => 'feb', 3 => 'mrt', 4 => 'apr', 5 => 'mei', 6 => 'jun', 7 => 'jul', 8 => 'aug', 9 => 'sep', 10 => 'okt', 11 => 'nov', 12 => 'dec'];
+      $variables['date_day']   = $days[$dt->format('D')] ?? $dt->format('D');
+      $variables['date_dom']   = (int) $dt->format('j');
+      $variables['date_month'] = $months[(int) $dt->format('n')] ?? $dt->format('M');
+    }
+    catch (\Exception $e) {
+      // Leave variables unset if date parsing fails.
+    }
+  }
+
+  $availability = $paragraph->hasField('field_beschikbaar') && !$paragraph->get('field_beschikbaar')->isEmpty()
+    ? $paragraph->get('field_beschikbaar')->value
+    : NULL;
+  $variables['availability'] = $availability;
+
+  // Image: prefer the datelist's own image; fall back to a parent article's
+  // field_image when present (legacy plan structure).
+  $image_source = NULL;
+  if ($paragraph->hasField('field_image') && !$paragraph->get('field_image')->isEmpty()) {
+    $image_source = $paragraph->get('field_image');
+  }
+  $parent = $paragraph->getParentEntity();
+  if (!$image_source && $parent && $parent->hasField('field_image') && !$parent->get('field_image')->isEmpty()) {
+    $image_source = $parent->get('field_image');
+  }
+  if ($image_source) {
+    $file_entity = $image_source->entity;
+    if ($file_entity instanceof File) {
+      $variables['workshop_image'] = [
+        '#theme' => 'image_style',
+        '#style_name' => 'event_card_image',
+        '#uri' => $file_entity->getFileUri(),
+        '#alt' => $image_source->alt ?: ($parent ? $parent->label() : ''),
+      ];
+    }
+  }
+
+  // Workshop title only: site is a one-pager, so we deliberately do NOT
+  // link the title/image to a separate node URL.
+  if ($parent instanceof NodeInterface) {
+    $variables['workshop_title'] = $parent->label();
+  }
+  $variables['workshop_url'] = NULL;
+
+  // Tag pills: from datelist first, fall back to parent article.
+  $tags_source = NULL;
+  if ($paragraph->hasField('field_tags') && !$paragraph->get('field_tags')->isEmpty()) {
+    $tags_source = $paragraph->get('field_tags');
+  }
+  elseif ($parent && $parent->hasField('field_tags') && !$parent->get('field_tags')->isEmpty()) {
+    $tags_source = $parent->get('field_tags');
+  }
+  if ($tags_source) {
+    $pills = [];
+    foreach ($tags_source->referencedEntities() as $term) {
+      $pills[] = _naarhetbos_tag_pill_render($term);
+    }
+    $variables['workshop_tags'] = $pills;
+  }
+
+  // External signup URL: datelist > parent > NULL.
+  $variables['signup_url'] = NULL;
+  $signup_source = NULL;
+  if ($paragraph->hasField('field_signup_url') && !$paragraph->get('field_signup_url')->isEmpty()) {
+    $signup_source = $paragraph->get('field_signup_url');
+  }
+  elseif ($parent && $parent->hasField('field_signup_url') && !$parent->get('field_signup_url')->isEmpty()) {
+    $signup_source = $parent->get('field_signup_url');
+  }
+  if ($signup_source) {
+    try {
+      $variables['signup_url'] = $signup_source->first()->getUrl()->toString();
+    }
+    catch (\Exception $e) {
+      $variables['signup_url'] = NULL;
+    }
+  }
+
+  // Internal modal URL — webform contact prefilled with workshop + date.
+  $workshop_label = $variables['workshop_title']
+    ?? ($parent instanceof NodeInterface ? $parent->label() : '');
+  try {
+    $variables['signup_modal_url'] = Url::fromRoute('entity.webform.canonical', ['webform' => 'contact'], [
+      'query' => array_filter([
+        'workshop'      => $workshop_label,
+        'workshop_id'   => $parent instanceof NodeInterface ? $parent->id() : NULL,
+        'workshop_date' => $date_value,
+      ], fn($v) => $v !== NULL && $v !== ''),
+    ])->toString();
+  }
+  catch (\Exception $e) {
+    $variables['signup_modal_url'] = NULL;
+  }
+
+  $variables['attributes']['class'][] = 'event-card';
+  if (!empty($availability) && trim((string) $availability) !== '') {
+    $variables['attributes']['class'][] = 'event-card--' . Html::cleanCssIdentifier($availability);
+  }
+
+  $variables['#attached']['library'][] = 'naarhetbos/event-card';
+}
+
+/**
+ * Implements hook_preprocess_field() for field_tags.
+ *
+ * Replaces the rendered term link with a coloured tag-pill.
+ */
+function naarhetbos_preprocess_field__field_tags(array &$variables): void {
+  if (empty($variables['items']) || !is_array($variables['items'])) {
+    return;
+  }
+  $element = $variables['element'];
+  $field_items = $element['#items'] ?? NULL;
+  if (!$field_items) {
+    return;
+  }
+
+  $delta = 0;
+  foreach ($field_items as $item) {
+    $term = $item->entity ?? NULL;
+    if ($term && isset($variables['items'][$delta])) {
+      $variables['items'][$delta]['content'] = _naarhetbos_tag_pill_render($term);
+    }
+    $delta++;
+  }
+}
+
+/**
+ * Builds a render array for a tag-pill given a taxonomy term.
+ *
+ * @internal
+ */
+function _naarhetbos_tag_pill_render($term): array {
+  $color = NULL;
+  if ($term && $term->hasField('field_color') && !$term->get('field_color')->isEmpty()) {
+    $value = $term->get('field_color')->first()->getValue();
+    if (!empty($value['color'])) {
+      $hex = ltrim($value['color'], '#');
+      $color = '#' . $hex;
+    }
+    elseif (!empty($value['value'])) {
+      $color = $value['value'];
+    }
+  }
+  try {
+    $url = $term->toUrl()->toString();
+  }
+  catch (\Exception $e) {
+    $url = '#';
+  }
+  return [
+    '#theme' => 'tag_pill',
+    '#name' => $term->label(),
+    '#url' => $url,
+    '#color' => $color,
+    '#cache' => [
+      'tags' => $term->getCacheTags(),
+    ],
+  ];
+}
+
+/**
+ * Implements hook_theme().
+ */
+function naarhetbos_theme($existing, $type, $theme, $path) {
+  return [
+    'tag_pill' => [
+      'variables' => [
+        'name' => '',
+        'url' => '#',
+        'color' => NULL,
+      ],
+      'template' => 'paragraphs/tag-pill',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_form_alter().
+ *
+ * Injects a visible "you're signing up for X on Y" banner at the top of the
+ * contact webform when it's rendered with workshop+date query parameters
+ * (i.e. inside the event-card lightbox).
+ */
+function naarhetbos_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state, $form_id): void {
+  // On any node form, attach the paragraph-edit library so the Layout
+  // Paragraphs preview reflects round-image and rounded-corner styling.
+  $form_object = $form_state->getFormObject();
+  if ($form_object instanceof \Drupal\node\NodeForm) {
+    $form['#attached']['library'][] = 'naarhetbos/paragraph-edit';
+  }
+
+  if (!str_starts_with($form_id, 'webform_submission_contact')) {
+    return;
+  }
+  $request = \Drupal::request();
+  $workshop = trim((string) $request->query->get('workshop', ''));
+  $date_raw = trim((string) $request->query->get('workshop_date', ''));
+  if ($workshop === '' && $date_raw === '') {
+    return;
+  }
+
+  $date_label = $date_raw !== '' ? naarhetbos_format_dutch_date($date_raw) : '';
+
+  $markup = '<aside class="signup-summary">';
+  $markup .= '<span class="signup-summary__label">' . t('Aanmelden voor') . '</span>';
+  if ($workshop !== '') {
+    $markup .= '<h3 class="signup-summary__title">' . Html::escape($workshop) . '</h3>';
+  }
+  if ($date_label !== '') {
+    $markup .= '<p class="signup-summary__date">' . Html::escape($date_label) . '</p>';
+  }
+  $markup .= '</aside>';
+
+  $form['signup_summary'] = [
+    '#type' => 'markup',
+    '#markup' => $markup,
+    '#weight' => -100,
+  ];
+
+  // Pre-fill the hidden workshop_date_label field so the friendly Dutch date
+  // is captured in the submission and available to the email handler.
+  if ($date_label !== '' && isset($form['elements']['workshop_date_label'])) {
+    $form['elements']['workshop_date_label']['#default_value'] = $date_label;
+  }
+}
+
+/**
+ * Formats an ISO date string (YYYY-MM-DD) into a Dutch human-readable form,
+ * e.g. "zondag 3 mei 2026". Returns the original string on parse failure.
+ */
+function naarhetbos_format_dutch_date(string $date_raw): string {
+  try {
+    $dt = new \DateTime($date_raw);
+  }
+  catch (\Exception $e) {
+    return $date_raw;
+  }
+  $months = [
+    1 => 'januari', 2 => 'februari', 3 => 'maart', 4 => 'april',
+    5 => 'mei', 6 => 'juni', 7 => 'juli', 8 => 'augustus',
+    9 => 'september', 10 => 'oktober', 11 => 'november', 12 => 'december',
+  ];
+  $days = [
+    'Sun' => 'zondag', 'Mon' => 'maandag', 'Tue' => 'dinsdag',
+    'Wed' => 'woensdag', 'Thu' => 'donderdag', 'Fri' => 'vrijdag',
+    'Sat' => 'zaterdag',
+  ];
+  $day = $days[$dt->format('D')] ?? '';
+  $dom = (int) $dt->format('j');
+  $month = $months[(int) $dt->format('n')] ?? '';
+  $year = $dt->format('Y');
+  return trim("$day $dom $month $year");
+}

@@ -1,0 +1,32 @@
+# --- Dependencies (managed by Composer) -------------------------------------
+/vendor/
+/web/core/
+/web/modules/contrib/
+/web/themes/contrib/
+/web/profiles/contrib/
+/web/libraries/
+
+# --- Drupal runtime ---------------------------------------------------------
+/web/sites/*/files/
+/web/sites/*/private/
+/web/sites/*/settings.local.php
+/web/sites/*/services.local.yml
+/web/sites/default/settings.php
+
+# --- DDEV / local environment -----------------------------------------------
+/.ddev/
+.env
+.env.*
+!.env.example
+
+# --- Build / tooling --------------------------------------------------------
+/node_modules/
+/web/themes/custom/*/node_modules/
+.DS_Store
+.idea/
+.vscode/
+*.log
+*.sqlite
+
+# --- Stats / reports --------------------------------------------------------
+/stats/

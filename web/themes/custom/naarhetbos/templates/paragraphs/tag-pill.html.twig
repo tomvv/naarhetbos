@@ -1,0 +1,11 @@
+{#
+/**
+ * @file
+ * Coloured tag pill (non-interactive label).
+ *
+ * Variables:
+ * - name: Term label.
+ * - color: Optional hex colour (e.g. "#8E9E7C").
+ */
+#}
+<span class="tag-pill"{% if color %} style="--tag-color: {{ color }};"{% endif %}>{{ name }}</span>
