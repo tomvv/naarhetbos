@@ -17,7 +17,7 @@
 
 {% block content %}
   {% if site_logo %}
-    <a href="#" title="{{ 'Home'|t }}" rel="home" class="logo">
+    <a href="{{ path('<front>') }}" title="{{ 'Home'|t }}" rel="home" class="logo">
       {% if site_logo_svg %}
         {{ site_logo_svg|raw }}
       {% else %}
@@ -30,7 +30,7 @@
     <div class="text">
       {% if site_name %}
         <div class="name">
-          <a href="#" title="{{ 'Home'|t }}" rel="home">{{ site_name }}</a>
+          <a href="{{ path('<front>') }}" title="{{ 'Home'|t }}" rel="home">{{ site_name }}</a>
         </div>
       {% endif %}
       {% if site_slogan %}

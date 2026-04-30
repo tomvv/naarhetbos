@@ -36,33 +36,67 @@
         updateHeader();
       });
 
-      // Resolve href -> DOM element, supporting numeric ids.
-      function targetForHref(href) {
+      // Derive a section slug from a menu href: works for both '/bosbaden'
+      // and '#bosbaden' style links. Returns null when the link isn't a
+      // section pointer.
+      function slugFromHref(href) {
         if (!href) {
           return null;
         }
         var hashIndex = href.indexOf('#');
-        if (hashIndex < 0) {
-          return null;
+        if (hashIndex >= 0) {
+          var afterHash = href.substring(hashIndex + 1);
+          return afterHash || null;
         }
-        var id = href.substring(hashIndex + 1);
-        if (!id) {
-          return null;
-        }
-        return document.getElementById(id);
+        // Strip protocol+host so absolute URLs still work, then take the
+        // first path segment.
+        var path = href.replace(/^https?:\/\/[^/]+/, '');
+        var segments = path.split('/').filter(Boolean);
+        return segments.length === 1 ? segments[0] : null;
       }
 
-      // Smooth-scroll on click.
-      $(once('nhb-onepager-link', '#main-menu a[href*="#"]', context)).on('click', function (event) {
-        var href = this.getAttribute('href') || '';
-        var target = targetForHref(href);
+      function scrollToTarget(target) {
+        var top = Math.max(0, target.getBoundingClientRect().top + window.pageYOffset - scrollOffset);
+        $('html, body').stop(true).animate({ scrollTop: top }, 600);
+      }
+
+      // Smooth-scroll on click; keep URL pretty as /slug instead of /#slug.
+      $(once('nhb-onepager-link', '#main-menu a', context)).on('click', function (event) {
+        var slug = slugFromHref(this.getAttribute('href') || '');
+        if (!slug) {
+          return;
+        }
+        var target = document.getElementById(slug);
         if (!target) {
           return;
         }
         event.preventDefault();
-        var top = Math.max(0, target.getBoundingClientRect().top + window.pageYOffset - scrollOffset);
-        $('html, body').stop(true).animate({ scrollTop: top }, 600, function () {
-          window.history.replaceState(null, '', '#' + target.id);
+        scrollToTarget(target);
+        if (window.history && window.history.pushState) {
+          window.history.pushState(null, '', '/' + slug);
+        }
+      });
+
+      // On initial load, if the URL has a hash (because /bosbaden was
+      // redirected to /#bosbaden), scroll to the section and rewrite the URL
+      // back to the pretty alias form.
+      once('nhb-onepager-initial-hash', 'body').forEach(function () {
+        var hash = window.location.hash;
+        if (!hash || hash.length < 2) {
+          return;
+        }
+        var slug = hash.slice(1);
+        var target = document.getElementById(slug);
+        if (!target) {
+          return;
+        }
+        // Defer one frame so layout is settled before measuring.
+        window.requestAnimationFrame(function () {
+          var top = Math.max(0, target.getBoundingClientRect().top + window.pageYOffset - scrollOffset);
+          window.scrollTo(0, top);
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', '/' + slug);
+          }
         });
       });
     },

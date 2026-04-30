@@ -1,0 +1,5 @@
+services:
+  http_middleware.onepager_section_redirect:
+    class: Drupal\onepager\StackMiddleware\SectionRedirectMiddleware
+    tags:
+      - { name: http_middleware, priority: 280 }
