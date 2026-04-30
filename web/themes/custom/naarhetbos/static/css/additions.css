@@ -837,7 +837,7 @@ article.node img:not(.icon):not([alt="logo"]):not([alt="mail"]):not([alt="facebo
   .event-carousel__btn {
     position: absolute;
     top: 50%;
-    transform: translateY(-50%);
+    transform: translateY(calc(-50% - 1em));
     width: 38px;
     height: 38px;
     border-radius: 50%;
