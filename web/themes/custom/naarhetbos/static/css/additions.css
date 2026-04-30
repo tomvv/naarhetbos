@@ -989,6 +989,12 @@ body .hero {
   overflow: hidden;
   border-radius: 10px;
 }
+/* Unified photo-treatment so all workshop images feel like one series:
+   gentle warmth + saturation bump, just enough to make the greens sing
+   without looking processed. */
+.event-card__image img {
+  filter: saturate(1.08) contrast(1.03);
+}
 
 /* Calendar tear-off: paper-fold shadow at the top so it reads as a
    torn-off page rather than a flat label. */
