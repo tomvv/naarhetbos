@@ -655,19 +655,6 @@ article.node img:not(.icon):not([alt="logo"]):not([alt="mail"]):not([alt="facebo
 }
 
 /* Actions / submit. */
-.ui-dialog .webform-submission-form .form-actions::before,
-.ui-dialog .webform-submission-form #edit-actions::before,
-.ui-dialog .webform-submission-form .webform-actions::before {
-  content: "Je krijgt binnen 24 uur een bevestiging in je inbox.";
-  display: block;
-  width: 100%;
-  font-size: 0.8rem;
-  color: #5b6b3f;
-  font-style: italic;
-  text-align: center;
-  margin-bottom: 0.6rem;
-  order: -1;
-}
 .ui-dialog .webform-submission-form .form-actions,
 .ui-dialog .webform-submission-form #edit-actions,
 .ui-dialog .webform-submission-form .webform-actions {
@@ -746,8 +733,11 @@ article.node img:not(.icon):not([alt="logo"]):not([alt="mail"]):not([alt="facebo
     left: 0.5rem !important;
     width: calc(100vw - 1rem) !important;
     max-width: calc(100vw - 1rem) !important;
+    /* Use dvh so iOS Safari's URL bar doesn't push the bottom off-screen. */
     height: calc(100vh - 1rem) !important;
+    height: calc(100dvh - 1rem) !important;
     max-height: calc(100vh - 1rem) !important;
+    max-height: calc(100dvh - 1rem) !important;
     border-radius: 18px;
     display: flex;
     flex-direction: column;
@@ -765,6 +755,7 @@ article.node img:not(.icon):not([alt="logo"]):not([alt="mail"]):not([alt="facebo
     padding: 1.1rem 1rem 1.1rem !important;
     max-height: none !important;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .ui-dialog .signup-summary {
     padding: 0.75rem 0.9rem;
@@ -775,15 +766,10 @@ article.node img:not(.icon):not([alt="logo"]):not([alt="mail"]):not([alt="facebo
   .ui-dialog .webform-submission-form .form-actions,
   .ui-dialog .webform-submission-form #edit-actions,
   .ui-dialog .webform-submission-form .webform-actions {
-    margin: 1.25rem -1rem -1.1rem !important;
-    padding: 0.85rem 1rem !important;
+    margin: 1.25rem -1rem 0 !important;
+    padding: 0.85rem 1rem calc(0.85rem + env(safe-area-inset-bottom, 0px)) !important;
     border-radius: 0 0 18px 18px;
     justify-content: stretch;
-    /* Stick to the bottom of the scrollable dialog content on mobile so the
-       submit button is always reachable without losing context of the form. */
-    position: sticky;
-    bottom: -1.1rem;
-    z-index: 1;
   }
   .ui-dialog .webform-submission-form .webform-button--submit {
     width: 100%;
@@ -1139,6 +1125,13 @@ body .hero {
     cursor: pointer;
     padding: 0;
     z-index: 2010;
+  }
+
+  /* Hide the hamburger while a modal dialog is open so its close button is
+     not blocked. Drupal removes .ui-dialog from the DOM when the dialog
+     closes, so :has() flips back automatically. */
+  body:has(.ui-dialog) .mobile-menu-toggle {
+    display: none;
   }
   .mobile-menu-toggle__bars,
   .mobile-menu-toggle__bars::before,
