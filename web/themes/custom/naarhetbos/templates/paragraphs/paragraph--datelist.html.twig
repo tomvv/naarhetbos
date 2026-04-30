@@ -66,9 +66,9 @@
         {% if availability == 'closed' %}
           <span class="btn btn--signup btn--disabled">Vol</span>
         {% elseif signup_url %}
-          <a class="btn btn--signup signup-external" href="{{ signup_url }}" target="_blank" rel="noopener">Aanmelden</a>
+          <a class="btn btn--signup signup-external" href="{{ signup_url }}" target="_blank" rel="noopener">Ja, ik kom</a>
         {% elseif signup_modal_url %}
-          <a class="btn btn--signup signup-internal use-ajax" data-dialog-type="modal" data-dialog-options='{"width":600,"title":"Aanmelden"}' href="{{ signup_modal_url }}">Aanmelden</a>
+          <a class="btn btn--signup signup-internal use-ajax" data-dialog-type="modal" data-dialog-options='{"width":600,"title":"Aanmelden"}' href="{{ signup_modal_url }}">Ja, ik kom</a>
         {% endif %}
       </div>
     </div>

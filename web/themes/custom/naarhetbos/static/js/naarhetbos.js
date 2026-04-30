@@ -171,16 +171,54 @@
           wrap.appendChild(prev);
           wrap.appendChild(next);
 
+          // Pagination dots, one per card. Clicking a dot scrolls to that card.
+          var dots = document.createElement('div');
+          dots.className = 'event-carousel__dots';
+          dots.setAttribute('role', 'tablist');
+          var dotEls = group.cards.map(function (card, idx) {
+            var dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'event-carousel__dot';
+            dot.setAttribute('role', 'tab');
+            dot.setAttribute('aria-label', 'Ga naar kaart ' + (idx + 1));
+            dot.addEventListener('click', function () {
+              card.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+            });
+            dots.appendChild(dot);
+            return dot;
+          });
+          wrap.appendChild(dots);
+
+          function activeIndex() {
+            var trackLeft = track.scrollLeft;
+            var best = 0;
+            var bestDist = Infinity;
+            for (var i = 0; i < group.cards.length; i++) {
+              var dist = Math.abs(group.cards[i].offsetLeft - trackLeft);
+              if (dist < bestDist) { bestDist = dist; best = i; }
+            }
+            return best;
+          }
+          function updateDots() {
+            var idx = activeIndex();
+            dotEls.forEach(function (d, i) {
+              d.classList.toggle('is-active', i === idx);
+              d.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+            });
+          }
           function updateState() {
             var overflow = track.scrollWidth - track.clientWidth;
             // No horizontal overflow (e.g. desktop layout): hide both arrows.
             if (overflow <= 1) {
               wrap.classList.add('at-start');
               wrap.classList.add('at-end');
+              wrap.classList.add('no-overflow');
               return;
             }
+            wrap.classList.remove('no-overflow');
             wrap.classList.toggle('at-start', track.scrollLeft <= 0);
             wrap.classList.toggle('at-end', track.scrollLeft >= overflow - 1);
+            updateDots();
           }
           function step(direction) {
             var firstCard = track.querySelector(':scope > .event-card');

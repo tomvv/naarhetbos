@@ -652,9 +652,23 @@ article.node img:not(.icon):not([alt="logo"]):not([alt="mail"]):not([alt="facebo
 }
 
 /* Actions / submit. */
+.ui-dialog .webform-submission-form .form-actions::before,
+.ui-dialog .webform-submission-form #edit-actions::before,
+.ui-dialog .webform-submission-form .webform-actions::before {
+  content: "Je krijgt binnen 24 uur een bevestiging in je inbox.";
+  display: block;
+  width: 100%;
+  font-size: 0.8rem;
+  color: #5b6b3f;
+  font-style: italic;
+  text-align: center;
+  margin-bottom: 0.6rem;
+  order: -1;
+}
 .ui-dialog .webform-submission-form .form-actions,
 .ui-dialog .webform-submission-form #edit-actions,
 .ui-dialog .webform-submission-form .webform-actions {
+  flex-wrap: wrap;
   margin: 1.75rem -2.25rem -2.25rem !important;
   padding: 1.1rem 2.25rem !important;
   background: #DCE0D6;
@@ -870,6 +884,34 @@ article.node img:not(.icon):not([alt="logo"]):not([alt="mail"]):not([alt="facebo
     opacity: 0;
     pointer-events: none;
   }
+
+  /* Pagination dots: position-awareness for the user. */
+  .event-carousel__dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .event-carousel.no-overflow .event-carousel__dots {
+    display: none;
+  }
+  .event-carousel__dot {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #c8cfc0;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.18s ease;
+  }
+  .event-carousel__dot.is-active {
+    background: #2E440F;
+    transform: scale(1.25);
+  }
+}
+.event-carousel__dots {
+  display: none;
 }
 
 /* --- Polish: micro-interactions, focus, motion --------------------------- */
