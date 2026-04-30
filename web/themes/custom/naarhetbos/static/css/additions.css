@@ -228,6 +228,9 @@ article.node img:not(.icon):not([alt="logo"]):not([alt="mail"]):not([alt="facebo
     gap: 0.85rem 1.6rem;
     padding: 0.85rem;
   }
+  .event-card__actions {
+    text-align: right;
+  }
 }
 
 /* Calendar tear-off page. */
@@ -1029,4 +1032,50 @@ body .hero {
 }
 .btn--signup:active {
   transform: translateY(1px);
+}
+
+/* H2 oak-leaf ornament: subtle dark-green leaf before each content heading.
+   Uses a URL-encoded inline SVG so no extra request is needed. */
+.paragraph--type--text h2:not(.visually-hidden)::before,
+blockquote h2::before {
+  content: "";
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-right: 0.45em;
+  vertical-align: -0.08em;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path fill='%232E440F' d='M50 5 C45 15 35 18 25 12 C28 22 22 28 14 28 C22 35 22 45 12 48 C24 52 26 58 22 68 C32 66 36 72 38 82 C42 76 46 78 50 88 C54 78 58 76 62 82 C64 72 68 66 78 68 C74 58 76 52 88 48 C78 45 78 35 86 28 C78 28 72 22 75 12 C65 18 55 15 50 5 Z'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  opacity: 0.55;
+}
+/* On dark sections, swap leaf colour to cream so it stays subtle but visible. */
+.darkgreen .paragraph--type--text h2:not(.visually-hidden)::before,
+.forest    .paragraph--type--text h2:not(.visually-hidden)::before,
+.darkgreen blockquote h2::before,
+.forest    blockquote h2::before {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path fill='%23E8F1D2' d='M50 5 C45 15 35 18 25 12 C28 22 22 28 14 28 C22 35 22 45 12 48 C24 52 26 58 22 68 C32 66 36 72 38 82 C42 76 46 78 50 88 C54 78 58 76 62 82 C64 72 68 66 78 68 C74 58 76 52 88 48 C78 45 78 35 86 28 C78 28 72 22 75 12 C65 18 55 15 50 5 Z'/></svg>");
+  opacity: 0.7;
+}
+
+/* Subtle section divider: small leaf ornament centred at the bottom of each
+   section, except the last. mask-image lets the colour follow the section
+   so it adapts to dark / light backgrounds. */
+.paragraph--type--layout-paragraphs:not(:last-child)::after {
+  content: "";
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: 1.4rem auto 0;
+  background-color: #2E440F;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 5 C45 15 35 18 25 12 C28 22 22 28 14 28 C22 35 22 45 12 48 C24 52 26 58 22 68 C32 66 36 72 38 82 C42 76 46 78 50 88 C54 78 58 76 62 82 C64 72 68 66 78 68 C74 58 76 52 88 48 C78 45 78 35 86 28 C78 28 72 22 75 12 C65 18 55 15 50 5 Z'/></svg>") no-repeat center / contain;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 5 C45 15 35 18 25 12 C28 22 22 28 14 28 C22 35 22 45 12 48 C24 52 26 58 22 68 C32 66 36 72 38 82 C42 76 46 78 50 88 C54 78 58 76 62 82 C64 72 68 66 78 68 C74 58 76 52 88 48 C78 45 78 35 86 28 C78 28 72 22 75 12 C65 18 55 15 50 5 Z'/></svg>") no-repeat center / contain;
+  opacity: 0.3;
+  pointer-events: none;
+}
+.darkgreen.paragraph--type--layout-paragraphs:not(:last-child)::after,
+.forest.paragraph--type--layout-paragraphs:not(:last-child)::after {
+  background-color: #E8F1D2;
+  opacity: 0.45;
 }
