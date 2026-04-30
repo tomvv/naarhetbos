@@ -241,4 +241,58 @@
     },
   };
 
+  /**
+   * Mobile hamburger menu.
+   *
+   * On mobile breakpoints the desktop horizontal menu is replaced with a
+   * fixed top-right toggle button that slides in a right-side drawer with
+   * the menu links. Closes on link click, ESC, or backdrop click.
+   */
+  Drupal.behaviors.mobileMenu = {
+    attach: function (context) {
+      once('nhb-mobile-menu', '#main-menu', context).forEach(function (nav) {
+        var ul = nav.querySelector('ul.menu');
+        if (!ul) {
+          return;
+        }
+        if (!ul.id) {
+          ul.id = 'main-menu-list';
+        }
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mobile-menu-toggle';
+        btn.setAttribute('aria-label', 'Menu');
+        btn.setAttribute('aria-controls', ul.id);
+        btn.setAttribute('aria-expanded', 'false');
+        btn.innerHTML = '<span class="mobile-menu-toggle__bars" aria-hidden="true"></span>';
+        document.body.appendChild(btn);
+
+        var backdrop = document.createElement('div');
+        backdrop.className = 'mobile-menu-backdrop';
+        document.body.appendChild(backdrop);
+
+        function setOpen(open) {
+          nav.classList.toggle('is-open', open);
+          document.body.classList.toggle('menu-open', open);
+          btn.classList.toggle('is-open', open);
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        btn.addEventListener('click', function () {
+          setOpen(!nav.classList.contains('is-open'));
+        });
+        backdrop.addEventListener('click', function () { setOpen(false); });
+        ul.querySelectorAll('a').forEach(function (a) {
+          a.addEventListener('click', function () { setOpen(false); });
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+            setOpen(false);
+            btn.focus();
+          }
+        });
+      });
+    },
+  };
+
 })(jQuery, Drupal, once, this, this.document);
